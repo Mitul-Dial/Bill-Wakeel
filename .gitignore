@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env.local
+
+# Local runtime data & uploads (never commit consumer bills)
+*.db
+*.sqlite
+*.sqlite3
+backend/data/
+backend/storage/
+storage/
+data/
+logs/
+
+# OS & Archives
+.DS_Store
+Thumbs.db
+*.zip
