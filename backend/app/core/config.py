@@ -1,6 +1,7 @@
 """Application configuration loaded safely from environment variables."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import List
 
@@ -10,6 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BASE_DIR.parent
+IS_VERCEL = bool(os.environ.get("VERCEL"))
 
 
 class Settings(BaseSettings):
@@ -24,15 +26,19 @@ class Settings(BaseSettings):
     APP_NAME: str = "Bill Wakeel API"
     APP_VERSION: str = "1.0.0"
     API_V1_PREFIX: str = "/api/v1"
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: str = "production" if IS_VERCEL else "development"
 
     # AI / Gemini
     GEMINI_API_KEY: str = Field(default="")
     GEMINI_MODEL: str = Field(default="gemini-2.5-flash")
 
-    # Database (defaults to zero-setup local SQLite if Postgres is not configured)
+    # Database (uses /tmp on Vercel serverless unless PostgreSQL DATABASE_URL is set)
     DATABASE_URL: str = Field(
-        default=f"sqlite:///{(BASE_DIR / 'data' / 'bill_wakeel.db').as_posix()}"
+        default=(
+            "sqlite:////tmp/bill_wakeel.db"
+            if IS_VERCEL
+            else f"sqlite:///{(BASE_DIR / 'data' / 'bill_wakeel.db').as_posix()}"
+        )
     )
 
     # Security
@@ -46,17 +52,19 @@ class Settings(BaseSettings):
         default="http://localhost:3000,http://127.0.0.1:3000"
     )
 
-    # Storage
+    # Storage (Vercel serverless filesystem is read-only outside /tmp)
     STORAGE_BACKEND: str = Field(default="local")
-    LOCAL_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage"))
-    MAX_UPLOAD_SIZE_MB: int = Field(default=10)
+    LOCAL_STORAGE_PATH: str = Field(
+        default="/tmp/bill_wakeel_storage" if IS_VERCEL else str(BASE_DIR / "storage")
+    )
+    MAX_UPLOAD_SIZE_MB: int = Field(default=4 if IS_VERCEL else 10)
 
     # Optional OCR / Speech
     TESSERACT_CMD: str = Field(default="")
     SPEECH_API_KEY: str = Field(default="")
 
-    # Background Regulatory Scheduler
-    ENABLE_REGULATORY_SCHEDULER: bool = Field(default=True)
+    # Background Regulatory Scheduler (disabled on serverless Vercel functions)
+    ENABLE_REGULATORY_SCHEDULER: bool = Field(default=not IS_VERCEL)
     REGULATORY_CHECK_INTERVAL_MINUTES: int = Field(default=360)
 
     @property

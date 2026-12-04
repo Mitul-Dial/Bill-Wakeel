@@ -110,7 +110,16 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
-## Cloud Deployment Notes
+## Cloud Deployment Notes (Free / Hobby Tier on Vercel)
 
-- **Frontend:** Deploy `frontend/` to Vercel (`NEXT_PUBLIC_API_URL=https://your-backend-url/api/v1`).
-- **Backend:** Deploy `backend/` to Render, Railway, or Fly.io with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, backed by managed PostgreSQL (Neon / Supabase) and `STORAGE_BACKEND` extended to S3/R2 for durable uploads.
+You can deploy **both** the Next.js frontend and the FastAPI backend together in **one single Vercel project on the Free (Hobby) plan** using [vercel.json](vercel.json) (Vercel Services, currently in Beta on all plans):
+
+1. Import your GitHub repo (`Mitul-Dial/Bill-Wakeel`) into Vercel (`vercel.com` → **Add New Project**). Keep the Root Directory as `./` (repo root).
+2. In **Project Settings → Environment Variables**, add:
+   - `GEMINI_API_KEY` = your Gemini API key (never commit it to Git)
+   - `SECRET_KEY` = any random secret string
+   - `ADMIN_REVIEW_TOKEN` = any random admin token
+   - `NEXT_PUBLIC_API_URL` = `/api/v1`
+   - *(Optional for persistent storage across cold starts)* `DATABASE_URL` = free Neon or Supabase PostgreSQL URL. Without `DATABASE_URL`, Vercel uses ephemeral `/tmp/bill_wakeel.db` SQLite for demo runs.
+3. Click **Deploy**. Vercel routes `/api/*` to `backend/app/main.py` and `/*` to `frontend/`.
+4. **Hobby Plan Limits to know:** Vercel Hobby limits request/response upload payloads to **4.5 MB** and resets `/tmp` files on cold starts. If you only need to submit the GitHub link for judging, local execution works out of the box, and deploying to Vercel gives judges a live URL too.
