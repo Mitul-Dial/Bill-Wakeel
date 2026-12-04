@@ -371,10 +371,4 @@ If you find an issue or have an idea for improving Bill Wakeel, feel free to ope
 
 ---
 
-## License
-
-This project is available under the license specified in the repository.
-
----
-
 **Bill Wakeel — Your Bill. Your Rights. Your Wakeel.**
